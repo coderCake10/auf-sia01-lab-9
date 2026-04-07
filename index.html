@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Job Listings</title>
+    <style>
+        .job-card { border: 1px solid #ccc; padding: 15px; margin: 10px; border-radius: 8px; }
+        .apply-btn { background-color: #007bff; color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Available Job Postings</h1>
+    <div id="jobs-container">Loading jobs...</div>
+
+    <script>
+        const SUPABASE_URL = 'https://ivmzezgxzrfdekckcjpv.supabase.co'; 
+        const SUPABASE_KEY = 'sb_publishable_Vsx_Qo8lM7HdYZKLQryoLw_XitFrZxY';
+
+        async function fetchJobs() {
+            const container = document.getElementById('jobs-container');
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/jobs`, {
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const jobs = await response.json();
+                
+                if (jobs.length === 0) {
+                    container.innerHTML = 'No jobs found in the database.';
+                } else {
+                    displayJobs(jobs);
+                }
+            } catch (error) {
+                container.innerHTML = `Error: ${error.message}. Check the console for details.`;
+                console.error('Fetch error:', error);
+            }
+        }
+
+        function displayJobs(jobs) {
+            const container = document.getElementById('jobs-container');
+            container.innerHTML = ''; 
+
+            jobs.forEach(job => {
+                const jobElement = document.createElement('div');
+                jobElement.className = 'job-card';
+                jobElement.innerHTML = `
+                    <h3>${job.position}</h3>
+                    <p>${job.description.substring(0, 100)}...</p>
+                    <p><strong>Salary:</strong> ₱${job.salary}</p>
+                    <a href="job-details.html?id=${job.id}" class="apply-btn">View Details</a>
+                `;
+                container.appendChild(jobElement);
+            });
+        }
+
+        fetchJobs();
+    </script>
+</body>
+</html>

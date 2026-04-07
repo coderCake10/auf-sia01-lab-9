@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Job Details</title>
+</head>
+<body>
+    <div id="job-detail-container">Loading details...</div>
+    <br>
+    <a href="index.html">← Back to Listings</a>
+
+    <script>
+        const SUPABASE_URL = 'https://ivmzezgxzrfdekckcjpv.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_Vsx_Qo8lM7HdYZKLQryoLw_XitFrZxY';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const jobId = urlParams.get('id');
+
+        async function fetchJobDetail() {
+            if (!jobId) return;
+
+            const response = await fetch(`${SUPABASE_URL}/rest/v1/jobs?id=eq.${jobId}`, {
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`
+                }
+            });
+            const data = await response.json();
+            const job = data[0];
+
+            if (job) {
+                document.getElementById('job-detail-container').innerHTML = `
+                    <h1>${job.position}</h1>
+                    <p><strong>Description:</strong> ${job.description}</p>
+                    <p><strong>Salary:</strong> ₱${job.salary}</p>
+                    <p><strong>Deadline:</strong> ${job.ends_at}</p>
+                    
+                    <hr>
+                    <h3>Apply for this Position</h3>
+                    <form onsubmit="applyForJob(event)">
+                        <label>Email Address:</label><br>
+                        <input type="email" id="applicant-email" required><br><br>
+
+                        <label>Upload CV (PDF/Doc):</label><br>
+                        <input type="file" id="cv-file" accept=".pdf,.doc,.docx" required><br><br>
+
+                        <button type="submit">Submit Application</button>
+                    </form>
+                `;
+            }
+        }
+
+        async function applyForJob(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('applicant-email').value;
+            const fileInput = document.getElementById('cv-file');
+            const file = fileInput.files[0];
+            const DROPBOX_TOKEN = 'sl.u.AGbrJj6suNM6ZKyNvoqFcAPB1nVXFSl8H8PApX0a_mchPpKwOV6yqul95Je1OYG8cBs3LSjVwC26GI-rfa_O0v3THS1OQqihihdWYCom1RsnC3dLXHGBRdh4CdzDbJ-aiROTVYFxtdInoBJpRYrciyaRKpOZWJz4AvqWTgRCaXhMHSPgsl6tWj9BBw0IWUGKiWrUTl9mfCG8CTbJIlcalw54g7zGRFja1kWpaAKJPJeX2wAOV4qVA42w7ENQPnJdZVWJTXHBVEMEd2NZKJo5G2Nascs1r_rMu-qk0NOBkYRQ4mK2TGCW8gYNHW1Z9PiuKZ1J8pDi4iovaX2-NoKowDeyH2QHNVrVcZ9ARwgc5tYPgAVehCnAE2nmZQ3ErbA2frGxBlFez7kH7PxIsEnjwBi9OFGDYtZkK2tCA1Ey9eeYEacq-yp41RgOX86Hjo0Prdhgtkcfs85LE_YYJGAXKKiYRmIm0UMyWNWBdh2STD89U06VKOda1FEJ9OExg0VEupSab9cq1EAjHJeD7fcSNXXNIrWkz53e60k6fAIkJ7oMG1pWgktZRC2z9M3l5s5ebOZrfQHjbCuaF4pdhtaHAmrjuALRC7BNiYJa-NdZvNWKiKrd2yaE3_uF3KRwHNb_wlwBzOODBxr814qPKZ_w92-J4JPaoHGB7eX2b17yK8qDw70EFrDre-12mvDKyF1kMmbXZIPcyu60dhu2cYMt9Te_rT2-KBa0mn4sxr3yn1WXvNPLTTS9GRxInOGDK_bSfY6Knc6sjIiCA0qeBCdMYUvn_xs2QC0nOoH2ugdk3DnNJyolmvYUms8TzhHVzhilx1bATZfEKP5q5hhk2qtC4AuwlHZ_LEnzAu71mLCvgabS9be6bGz8ZC1HWWdRYl75uKvUBG7nauL8ZD6bpSSysBaH41iwB9La57GrPcBrHOPmdPB9tBH_f4kU_AIYbBgZHZyxbWOaNj5unuQXoP6W59vfB97wftT6W3FcFP09VqszJnK5Nk-WRhs4qD-ebkaHliS9qkh2QezdxPef4AX9BKiRKNfffBmchk6dRgX8BPrwxYzOMDesK5SeRlukwSshJ_YrOmzSJy1TxA4WkmI6SF7l4ByCpppMnXtnBPM7QLMHizVGGQ45Sj7FSwU39a6eh3snenyPD3AkXO_sWBY91wBbzvXEfHcr39TTuCURodOLevzT67pN7chHOgtufislv3Kdqllb0sroXubFkI9OPZCdInts8-dDYShBMR5QBXBzmDzRZ-4qIpd0z7-xUQ7qClMyu84dfYcNAg1o28BITHyjOKCudMz70R3ws3dVQjN1KwfgcNX1KxNQMw1hWyAnwFZ1QzO5YC2UEKp4vOOhLiZtaSZIkTFb0c4vqT5RAJ0NT6Bc-sukWnfNhxjmbxJGkkcoU8zFLYPJJ-Ez5PKyg_kNz-7YKxoTComALLyjm96wagRLgMO705ZTWNlz1LC4FHg'; 
+
+            try {
+                const dbxResponse = await fetch('https://content.dropboxapi.com/2/files/upload', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${DROPBOX_TOKEN}`,
+                        'Dropbox-API-Arg': JSON.stringify({
+                            path: `/job-applications/${file.name}`, 
+                            mode: 'add',
+                            autorename: true,
+                            mute: false
+                        }),
+                        'Content-Type': 'application/octet-stream'
+                    },
+                    body: file
+                });
+
+                if (!dbxResponse.ok) throw new Error('Dropbox upload failed');
+
+                const cvUrl = `https://www.dropbox.com/home/job-applications?preview=${file.name}`;
+
+                const sbResponse = await fetch(`${SUPABASE_URL}/rest/v1/jobs_applicants`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify({
+                        job_id: jobId,
+                        email: email,
+                        cv_url: cvUrl
+                    })
+                });
+
+                if (!sbResponse.ok) throw new Error('Supabase record creation failed');
+
+                alert('Application submitted successfully!');
+                event.target.reset();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to submit application: ' + error.message);
+            }
+        }
+
+        fetchJobDetail();
+    </script>
+</body>
+</html>
